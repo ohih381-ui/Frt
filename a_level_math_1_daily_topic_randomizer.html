@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A-Level คณิต 1 — สุ่มหัวข้อทบทวนวันละ 3 ครั้ง</title>
+  <!-- Google Fonts: Noto Sans Thai & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            ink: '#111827',
+            muted: '#6B7280',
+            line: '#E5E7EB',
+            surface: '#FAFAFA',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFFFFF;
+      color: #111827;
+      font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFFFF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D1D5DB;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900 min-h-screen flex flex-col selection:bg-gray-900 selection:text-white">
+
+  <!-- Toast / Inline Notification Banner (No alert() used) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Confirmation Modal (Replaces window.confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-[2px] p-4">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-md w-full p-6 shadow-xl animate-pop-in">
+      <h3 id="modal-title" class="text-lg font-semibold text-gray-900">ยืนยันการดำเนินการ</h3>
+      <p id="modal-desc" class="text-sm text-gray-600 mt-2 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="modal-cancel" type="button" class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition">
+          ยกเลิก
+        </button>
+        <button id="modal-confirm" type="button" class="px-4 py-2.5 text-sm font-medium text-white bg-gray-900 rounded-xl hover:bg-gray-800 transition">
+          ยืนยัน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="border-b border-gray-200 bg-white/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center font-bold text-gray-900 text-sm tracking-tight">
+          A1
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-gray-900 leading-tight">
+            A-Level คณิตศาสตร์ประยุกต์ 1
+          </h1>
+          <p class="text-xs text-gray-500">สุ่มทบทวนวันละ 3 หัวข้อ • ครบ 14 บท (162 หัวข้อย่อย)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 text-xs">
+        <span id="today-date-badge" class="px-3 py-1.5 rounded-full border border-gray-200 bg-gray-50 text-gray-700 font-medium">
+          วันที่: —
+        </span>
+        <span id="cycle-badge" class="px-3 py-1.5 rounded-full border border-gray-200 bg-white text-gray-700 font-medium">
+          รอบที่ 1
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+
+    <!-- Cycle Completion Banner (Visible only when 162/162 topics are completed) -->
+    <section id="cycle-complete-banner" class="hidden border border-gray-900 bg-gray-50 rounded-2xl p-6 sm:p-8 text-center space-y-4 animate-pop-in">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gray-900 text-white mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div class="space-y-1.5 max-w-lg mx-auto">
+        <h2 class="text-xl sm:text-2xl font-bold text-gray-900">ยินดีด้วย! คุณทบทวนครบทั้ง 162 หัวข้อแล้ว</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          คุณเก็บเนื้อหา A-Level คณิตศาสตร์ประยุกต์ 1 ครบทั้งหมด 14 บทเรียบร้อยแล้ว สามารถเริ่มรอบใหม่เพื่อทบทวนซ้ำ หรือตะลุยโจทย์รวมบทได้เลย
+        </p>
+      </div>
+      <div class="pt-2">
+        <button id="btn-reset-cycle-banner" type="button" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          เริ่มรอบใหม่ (รีเซ็ตทั้งหมด)
+        </button>
+      </div>
+    </section>
+
+    <!-- Top Grid: Daily Randomizer Card + Overall Cycle Progress Card -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- Left: Daily Randomizer Control (7 cols) -->
+      <div class="lg:col-span-7 border border-gray-200 rounded-2xl p-6 sm:p-7 bg-white flex flex-col justify-between space-y-6">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+              <span class="w-2 h-2 rounded-full bg-gray-900"></span>
+              ภารกิจทบทวนประจำวัน
+            </span>
+            <span id="daily-quota-pill" class="px-3 py-1 rounded-full text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-900">
+              สิทธิ์การสุ่มวันนี้: 3/3 ครั้ง
+            </span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
+            สุ่มหัวข้อทบทวนวันนี้
+          </h2>
+          <p id="randomizer-subtitle" class="text-sm text-gray-600 leading-relaxed">
+            กดสุ่มได้วันละ 3 ครั้ง ระบบจะคัดเลือกจากหัวข้อย่อยที่ยังไม่เคยสุ่มในรอบนี้ เพื่อไม่ให้ซ้ำจนกว่าจะครบ 162 หัวข้อ
+          </p>
+        </div>
+
+        <!-- Draw Action Area -->
+        <div class="space-y-3 pt-2">
+          <button
+            id="btn-draw-topic"
+            type="button"
+            class="w-full py-3.5 px-5 rounded-xl bg-gray-900 text-white font-semibold text-sm sm:text-base hover:bg-gray-800 active:scale-[0.99] disabled:bg-gray-100 disabled:text-gray-400 disabled:border disabled:border-gray-200 disabled:cursor-not-allowed transition flex items-center justify-center gap-2.5 shadow-sm"
+          >
+            <svg id="draw-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+            <span id="btn-draw-label">สุ่มหัวข้อทบทวน (เหลือ 3 ครั้งวันนี้)</span>
+          </button>
+
+          <p id="daily-lock-message" class="hidden text-xs text-center text-gray-500 bg-gray-50 border border-gray-200 rounded-xl py-2.5 px-3">
+            ครบโควตาการสุ่ม 3 หัวข้อสำหรับวันนี้แล้ว กลับมาสุ่มต่อได้ในวันพรุ่งนี้
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Cycle Progress Overview (5 cols) -->
+      <div class="lg:col-span-5 border border-gray-200 rounded-2xl p-6 sm:p-7 bg-white flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">ความคืบหน้ารอบนี้</span>
+            <span id="progress-percent" class="text-xs font-bold text-gray-900 bg-gray-100 px-2.5 py-1 rounded-lg">0%</span>
+          </div>
+
+          <div class="flex items-baseline gap-2">
+            <span id="progress-count" class="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">0</span>
+            <span class="text-sm text-gray-500 font-medium">/ 162 หัวข้อย่อย</span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden border border-gray-200/60">
+            <div id="progress-bar-fill" class="h-full bg-gray-900 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="border border-gray-200 rounded-xl p-3 bg-gray-50/60">
+              <div class="text-xs text-gray-500">เหลือในรอบนี้</div>
+              <div id="remaining-count" class="text-base font-bold text-gray-900 mt-0.5">162 หัวข้อ</div>
+            </div>
+            <div class="border border-gray-200 rounded-xl p-3 bg-gray-50/60">
+              <div class="text-xs text-gray-500">จบบทสมบูรณ์</div>
+              <div id="completed-chapters-count" class="text-base font-bold text-gray-900 mt-0.5">0 / 14 บท</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+          <span>บันทึกอัตโนมัติในเบราว์เซอร์</span>
+          <button id="btn-manual-reset-cycle" type="button" class="text-gray-600 hover:text-gray-900 underline underline-offset-2 font-medium">
+            รีเซ็ตรอบใหม่
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Today's 3 Drawn Topics Section -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-gray-900">หัวข้อที่สุ่มได้วันนี้</h3>
+          <p class="text-xs text-gray-500">ติ๊ก "ทบทวนเสร็จแล้ว" เมื่ออ่านสรุปและทำแบบฝึกหัดหัวข้อนั้นเรียบร้อย</p>
+        </div>
+        <span id="today-reviewed-summary" class="text-xs font-medium text-gray-600 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-full">
+          ทบทวนแล้ววันนี้: 0 / 0
+        </span>
+      </div>
+
+      <div id="today-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Divider -->
+    <hr class="border-gray-200" />
+
+    <!-- Full Syllabus & 5 Study Groups Section -->
+    <section class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="text-lg sm:text-xl font-bold text-gray-900">สารบัญทั้งหมด 14 บท (แบ่งตาม 5 กลุ่มทบทวน)</h3>
+          <p class="text-xs sm:text-sm text-gray-500">
+            ตรวจสอบหัวข้อที่สุ่มไปแล้วหรือติ๊กเช็กความพร้อมด้วยตนเองได้ทุกหัวข้อย่อย (162 หัวข้อ)
+          </p>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:w-56">
+            <input
+              id="syllabus-search"
+              type="text"
+              placeholder="ค้นหาบทหรือหัวข้อย่อย..."
+              class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900 transition"
+            />
+            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+          </div>
+          <select id="syllabus-filter" class="px-3 py-2 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-gray-900 text-gray-700">
+            <option value="all">ทั้งหมด (162)</option>
+            <option value="remaining">ยังไม่สุ่ม/ทบทวน</option>
+            <option value="completed">ทบทวนแล้ว</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 5 Study Groups Summary Pills -->
+      <div id="study-groups-tabs" class="flex flex-wrap gap-2">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Chapters Accordion List -->
+      <div id="chapters-container" class="space-y-3">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimalist Footer with Subtle Simulation / Catch-up Controls -->
+  <footer class="border-t border-gray-200 bg-white mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+      <div class="text-center sm:text-left space-y-1">
+        <p class="font-medium text-gray-700">เป้าหมาย: ทบทวนให้ครบทุกบท แล้วกลับมาทำโจทย์รวมบทเพื่อเช็กจุดอ่อน</p>
+        <p>หมายเหตุ: ควรตรวจเทียบ Test Blueprint ของปีที่สอบควบคู่ไปด้วยเสมอ</p>
+      </div>
+
+      <!-- Subtle Testing / Catch-up Helper -->
+      <div class="flex items-center gap-3">
+        <button id="btn-simulate-next-day" type="button" class="px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600 transition" title="ใช้สำหรับทดสอบการขึ้นวันใหม่ หรือปลดล็อกสิทธิ์สุ่มเพิ่มอีก 3 ครั้ง">
+          จำลองวันถัดไป (+3 สิทธิ์)
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE SYLLABUS DATA (14 Chapters, 162 Sub-topics, 5 Study Groups)
+    // =========================================================================
+    const STUDY_GROUPS = [
+      { id: 'all', name: 'ทุกกลุ่มสาระ', chapters: [1,2,3,4,5,6,7,8,9,10,11,12,13,14] },
+      { id: 'g1', name: '1. พื้นฐาน', chapters: [1, 2, 3] },
+      { id: 'g2', name: '2. ฟังก์ชัน', chapters: [4, 5, 6] },
+      { id: 'g3', name: '3. พีชคณิตและเรขาคณิต', chapters: [7, 8, 9, 10] },
+      { id: 'g4', name: '4. ลำดับและแคลคูลัส', chapters: [11, 12] },
+      { id: 'g5', name: '5. สถิติและความน่าจะเป็น', chapters: [13, 14] },
+    ];
+
+    const SYLLABUS_DATA = [
+      {
+        id: 1,
+        groupId: 'g1',
+        groupName: '1. พื้นฐาน',
+        title: 'เซต (Sets)',
+        topics: [
+          'ความหมายและสัญลักษณ์ของเซต',
+          'การเขียนเซตแบบแจกแจงสมาชิกและแบบบอกเงื่อนไข',
+          'เซตจำกัดและเซตอนันต์',
+          'เซตว่างและเอกภพสัมพัทธ์',
+          'สับเซตและเพาเวอร์เซต',
+          'ยูเนียน (Union)',
+          'อินเตอร์เซกชัน (Intersection)',
+          'คอมพลีเมนต์ (Complement)',
+          'ผลต่างระหว่างเซต',
+          'แผนภาพเวนน์-ออยเลอร์',
+          'โจทย์ปัญหาเกี่ยวกับจำนวนสมาชิกของเซต'
+        ]
+      },
+      {
+        id: 2,
+        groupId: 'g1',
+        groupName: '1. พื้นฐาน',
+        title: 'ตรรกศาสตร์ (Logic)',
+        topics: [
+          'ประพจน์',
+          'ค่าความจริง',
+          'ตัวเชื่อมประพจน์',
+          'ตารางค่าความจริง',
+          'การสมมูลของประพจน์',
+          'สัจนิรันดร์',
+          'ประโยคเปิดและตัวบ่งปริมาณ',
+          'นิเสธของประพจน์',
+          'การอ้างเหตุผล'
+        ]
+      },
+      {
+        id: 3,
+        groupId: 'g1',
+        groupName: '1. พื้นฐาน',
+        title: 'จำนวนจริง (Real Numbers)',
+        topics: [
+          'สมบัติของจำนวนจริง',
+          'ช่วงของจำนวนจริง',
+          'ค่าสัมบูรณ์',
+          'สมการและอสมการ',
+          'อสมการค่าสัมบูรณ์',
+          'การแก้สมการและอสมการพหุนาม',
+          'การแก้อสมการเศษส่วน',
+          'การแยกตัวประกอบพหุนาม',
+          'ทฤษฎีเศษเหลือและทฤษฎีตัวประกอบ',
+          'สมการพหุนามและรากของสมการ',
+          'ความสัมพันธ์ระหว่างสัมประสิทธิ์กับราก'
+        ]
+      },
+      {
+        id: 4,
+        groupId: 'g2',
+        groupName: '2. ฟังก์ชัน',
+        title: 'ความสัมพันธ์และฟังก์ชัน (Relations and Functions)',
+        topics: [
+          'คู่อันดับและผลคูณคาร์ทีเซียน',
+          'ความสัมพันธ์',
+          'โดเมนและเรนจ์',
+          'อินเวอร์สของความสัมพันธ์',
+          'ฟังก์ชัน',
+          'ฟังก์ชันหนึ่งต่อหนึ่ง',
+          'ฟังก์ชันทั่วถึง',
+          'ฟังก์ชันผกผัน',
+          'ฟังก์ชันประกอบ',
+          'กราฟของฟังก์ชัน',
+          'การเลื่อนกราฟ',
+          'การสะท้อนกราฟ',
+          'ฟังก์ชันค่าสัมบูรณ์',
+          'ฟังก์ชันขั้นบันได',
+          'ฟังก์ชันกำลังสอง',
+          'ฟังก์ชันเอกซ์โพเนนเชียล',
+          'ฟังก์ชันลอการิทึม'
+        ]
+      },
+      {
+        id: 5,
+        groupId: 'g2',
+        groupName: '2. ฟังก์ชัน',
+        title: 'ฟังก์ชันเอกซ์โพเนนเชียลและลอการิทึม',
+        topics: [
+          'เลขยกกำลังและสมบัติเลขยกกำลัง',
+          'รากที่ n',
+          'เลขยกกำลังเศษส่วน',
+          'สมบัติของลอการิทึม',
+          'การเปลี่ยนฐาน',
+          'สมการเอกซ์โพเนนเชียล',
+          'อสมการเอกซ์โพเนนเชียล',
+          'สมการลอการิทึม',
+          'อสมการลอการิทึม',
+          'กราฟเอกซ์โพเนนเชียลและลอการิทึม',
+          'การประยุกต์'
+        ]
+      },
+      {
+        id: 6,
+        groupId: 'g2',
+        groupName: '2. ฟังก์ชัน',
+        title: 'ฟังก์ชันตรีโกณมิติ',
+        topics: [
+          'องศาและเรเดียน',
+          'อัตราส่วนตรีโกณมิติ',
+          'วงกลมหนึ่งหน่วย',
+          'ฟังก์ชัน sine, cosine, tangent',
+          'กราฟตรีโกณมิติ',
+          'เอกลักษณ์ตรีโกณมิติ',
+          'สมการตรีโกณมิติ',
+          'กฎของไซน์',
+          'กฎของโคไซน์',
+          'พื้นที่สามเหลี่ยม',
+          'ฟังก์ชันตรีโกณมิติผกผัน'
+        ]
+      },
+      {
+        id: 7,
+        groupId: 'g3',
+        groupName: '3. พีชคณิตและเรขาคณิต',
+        title: 'เมทริกซ์ (Matrices)',
+        topics: [
+          'ความหมายและชนิดของเมทริกซ์',
+          'การเท่ากันของเมทริกซ์',
+          'การบวกและลบเมทริกซ์',
+          'การคูณเมทริกซ์',
+          'เมทริกซ์สลับเปลี่ยน',
+          'ดีเทอร์มิแนนต์',
+          'อินเวอร์สของเมทริกซ์',
+          'การแก้ระบบสมการเชิงเส้นด้วยเมทริกซ์'
+        ]
+      },
+      {
+        id: 8,
+        groupId: 'g3',
+        groupName: '3. พีชคณิตและเรขาคณิต',
+        title: 'เวกเตอร์ (Vectors)',
+        topics: [
+          'เวกเตอร์และสเกลาร์',
+          'ขนาดและทิศทางของเวกเตอร์',
+          'เวกเตอร์หนึ่งหน่วย',
+          'การบวกและลบเวกเตอร์',
+          'การคูณเวกเตอร์ด้วยสเกลาร์',
+          'เวกเตอร์ในระบบพิกัด',
+          'ผลคูณเชิงสเกลาร์ (Dot Product)',
+          'มุมระหว่างเวกเตอร์',
+          'การประยุกต์เวกเตอร์'
+        ]
+      },
+      {
+        id: 9,
+        groupId: 'g3',
+        groupName: '3. พีชคณิตและเรขาคณิต',
+        title: 'จำนวนเชิงซ้อน (Complex Numbers)',
+        topics: [
+          'จำนวนเชิงซ้อน',
+          'ส่วนจริงและส่วนจินตภาพ',
+          'การเท่ากันของจำนวนเชิงซ้อน',
+          'การบวก ลบ คูณ หาร',
+          'สังยุคของจำนวนเชิงซ้อน',
+          'ค่าสัมบูรณ์ของจำนวนเชิงซ้อน',
+          'สมการจำนวนเชิงซ้อน',
+          'รากที่ n ของจำนวนเชิงซ้อน'
+        ]
+      },
+      {
+        id: 10,
+        groupId: 'g3',
+        groupName: '3. พีชคณิตและเรขาคณิต',
+        title: 'เรขาคณิตวิเคราะห์ (Analytic Geometry)',
+        topics: [
+          'ระยะทางระหว่างจุดสองจุด',
+          'จุดกึ่งกลาง',
+          'ความชันของเส้นตรง',
+          'สมการเส้นตรง',
+          'ระยะห่างระหว่างจุดกับเส้นตรง',
+          'วงกลม',
+          'พาราโบลา',
+          'วงรี',
+          'ไฮเพอร์โบลา'
+        ]
+      },
+      {
+        id: 11,
+        groupId: 'g4',
+        groupName: '4. ลำดับและแคลคูลัส',
+        title: 'ลำดับและอนุกรม (Sequences and Series)',
+        topics: [
+          'ลำดับ',
+          'ลำดับเลขคณิต',
+          'ลำดับเรขาคณิต',
+          'ลำดับจำกัดและอนันต์',
+          'ลิมิตของลำดับ',
+          'อนุกรม',
+          'อนุกรมเลขคณิต',
+          'อนุกรมเรขาคณิต',
+          'อนุกรมอนันต์',
+          'สัญลักษณ์ซิกมา',
+          'ดอกเบี้ยและการประยุกต์'
+        ]
+      },
+      {
+        id: 12,
+        groupId: 'g4',
+        groupName: '4. ลำดับและแคลคูลัส',
+        title: 'แคลคูลัส (Calculus)',
+        topics: [
+          'ลิมิตของฟังก์ชัน',
+          'ลิมิตทางซ้ายและทางขวา',
+          'ลิมิตที่อนันต์',
+          'รูปแบบกำกวม',
+          'ความต่อเนื่องของฟังก์ชัน',
+          'อนุพันธ์',
+          'กฎการหาอนุพันธ์',
+          'อนุพันธ์ของฟังก์ชันประกอบ',
+          'อนุพันธ์อันดับสูง',
+          'สมการเส้นสัมผัส',
+          'ฟังก์ชันเพิ่มและฟังก์ชันลด',
+          'จุดสูงสุดและจุดต่ำสุดสัมพัทธ์',
+          'ค่าสูงสุดและต่ำสุดสัมบูรณ์',
+          'โจทย์ปัญหาค่าสูงสุดและต่ำสุด',
+          'ปฏิยานุพันธ์',
+          'ปริพันธ์ไม่จำกัดเขต',
+          'ปริพันธ์จำกัดเขต',
+          'พื้นที่ใต้กราฟ'
+        ]
+      },
+      {
+        id: 13,
+        groupId: 'g5',
+        groupName: '5. สถิติและความน่าจะเป็น',
+        title: 'สถิติ (Statistics)',
+        topics: [
+          'การแจกแจงความถี่',
+          'ตารางแจกแจงความถี่',
+          'ฮิสโทแกรม',
+          'แผนภาพกล่อง',
+          'ค่าเฉลี่ยเลขคณิต',
+          'มัธยฐาน',
+          'ฐานนิยม',
+          'ควอร์ไทล์ เดไซล์ เปอร์เซ็นไทล์',
+          'พิสัย',
+          'ส่วนเบี่ยงเบนมาตรฐาน',
+          'ความแปรปรวน',
+          'คะแนนมาตรฐาน (Z-score)',
+          'การแจกแจงปกติ'
+        ]
+      },
+      {
+        id: 14,
+        groupId: 'g5',
+        groupName: '5. สถิติและความน่าจะเป็น',
+        title: 'หลักการนับและความน่าจะเป็น',
+        topics: [
+          'กฎการบวก',
+          'กฎการคูณ',
+          'แฟกทอเรียล',
+          'การเรียงสับเปลี่ยน',
+          'การจัดหมู่',
+          'ทฤษฎีบททวินาม',
+          'การทดลองสุ่ม',
+          'ปริภูมิตัวอย่าง',
+          'เหตุการณ์',
+          'ความน่าจะเป็น',
+          'ความน่าจะเป็นของเหตุการณ์ตรงข้าม',
+          'เหตุการณ์ที่เป็นอิสระต่อกัน',
+          'ความน่าจะเป็นแบบมีเงื่อนไข',
+          'การแจกแจงความน่าจะเป็น',
+          'ค่าคาดหมาย',
+          'ความแปรปรวนของตัวแปรสุ่ม'
+        ]
+      }
+    ];
+
+    // Flatten all sub-topics with unique IDs ("chId-topicIdx")
+    const ALL_SUBTOPICS = [];
+    SYLLABUS_DATA.forEach(chapter => {
+      chapter.topics.forEach((topicTitle, idx) => {
+        ALL_SUBTOPICS.push({
+          uid: `${chapter.id}-${idx}`,
+          chapterId: chapter.id,
+          chapterTitle: chapter.title,
+          groupId: chapter.groupId,
+          groupName: chapter.groupName,
+          topicIndex: idx + 1,
+          topicTitle
+        });
+      });
+    });
+
+    const TOTAL_TOPICS_COUNT = ALL_SUBTOPICS.length; // 162
+    const DAILY_DRAW_LIMIT = 3;
+    const STORAGE_KEY = 'alevel_math1_randomizer_v1';
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    function getLocalTodayKey(offsetDays = 0) {
+      const now = new Date();
+      now.setDate(now.getDate() + offsetDays);
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatThaiDate(dateKey) {
+      try {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        return dateObj.toLocaleDateString('th-TH', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      } catch (e) {
+        return dateKey;
+      }
+    }
+
+    let state = {
+      cycleNumber: 1,
+      drawnUids: [],        // Sub-topics drawn/marked in current cycle (no-repeat pool)
+      reviewedUids: [],     // Sub-topics explicitly checked as "ทบทวนเสร็จแล้ว"
+      activeDateKey: getLocalTodayKey(),
+      todayDraws: [],       // Array of uids drawn on activeDateKey (max 3)
+      dayOffset: 0          // Used only if user clicks "จำลองวันถัดไป"
+    };
+
+    let uiState = {
+      selectedGroup: 'all',
+      searchQuery: '',
+      statusFilter: 'all',
+      openChapters: new Set([1]) // Expand chapter 1 by default
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            cycleNumber: parsed.cycleNumber || 1,
+            drawnUids: Array.isArray(parsed.drawnUids) ? parsed.drawnUids : [],
+            reviewedUids: Array.isArray(parsed.reviewedUids) ? parsed.reviewedUids : [],
+            activeDateKey: parsed.activeDateKey || getLocalTodayKey(),
+            todayDraws: Array.isArray(parsed.todayDraws) ? parsed.todayDraws : [],
+            dayOffset: Number.isInteger(parsed.dayOffset) ? parsed.dayOffset : 0
+          };
+        }
+      } catch (err) {
+        console.error('Error loading state from localStorage:', err);
+      }
+
+      // Check if calendar date has changed since last visit
+      const realTodayKey = getLocalTodayKey(state.dayOffset);
+      if (state.activeDateKey !== realTodayKey) {
+        state.activeDateKey = realTodayKey;
+        state.todayDraws = [];
+        saveState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Error saving state to localStorage:', err);
+      }
+    }
+
+    // =========================================================================
+    // 3. CORE RANDOMIZER & PROGRESS LOGIC
+    // =========================================================================
+    function getAvailablePool() {
+      const usedSet = new Set([...state.drawnUids, ...state.reviewedUids]);
+      return ALL_SUBTOPICS.filter(item => !usedSet.has(item.uid));
+    }
+
+    function getCompletedSet() {
+      // A topic counts toward cycle progress if it has been drawn or marked reviewed
+      return new Set([...state.drawnUids, ...state.reviewedUids]);
+    }
+
+    function drawRandomTopic() {
+      const realTodayKey = getLocalTodayKey(state.dayOffset);
+      if (state.activeDateKey !== realTodayKey) {
+        state.activeDateKey = realTodayKey;
+        state.todayDraws = [];
+      }
+
+      if (state.todayDraws.length >= DAILY_DRAW_LIMIT) {
+        showToast('ครบสิทธิ์การสุ่ม 3 ครั้งสำหรับวันนี้แล้ว', 'info');
+        return;
+      }
+
+      const pool = getAvailablePool();
+      if (pool.length === 0) {
+        showToast('คุณสุ่มหัวข้อครบทั้ง 162 หัวข้อในรอบนี้แล้ว!', 'success');
+        renderAll();
+        return;
+      }
+
+      // Pick random topic from remaining pool
+      const randomIdx = Math.floor(Math.random() * pool.length);
+      const picked = pool[randomIdx];
+
+      state.drawnUids.push(picked.uid);
+      state.todayDraws.push(picked.uid);
+      uiState.openChapters.add(picked.chapterId);
+
+      saveState();
+      renderAll();
+      showToast(`สุ่มได้: ${picked.topicTitle} (บทที่ ${picked.chapterId})`, 'success');
+    }
+
+    function toggleReviewed(uid) {
+      const idx = state.reviewedUids.indexOf(uid);
+      if (idx === -1) {
+        state.reviewedUids.push(uid);
+        if (!state.drawnUids.includes(uid)) {
+          state.drawnUids.push(uid);
+        }
+      } else {
+        state.reviewedUids.splice(idx, 1);
+        // If it wasn't drawn today, also remove from drawnUids so user can uncheck manually
+        if (!state.todayDraws.includes(uid)) {
+          const dIdx = state.drawnUids.indexOf(uid);
+          if (dIdx !== -1) state.drawnUids.splice(dIdx, 1);
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    function resetFullCycle() {
+      state.cycleNumber += 1;
+      state.drawnUids = [];
+      state.reviewedUids = [];
+      state.todayDraws = [];
+      saveState();
+      renderAll();
+      showToast(`เริ่มต้นรอบทบทวนที่ ${state.cycleNumber} เรียบร้อยแล้ว!`, 'success');
+    }
+
+    function simulateNextDay() {
+      state.dayOffset += 1;
+      state.activeDateKey = getLocalTodayKey(state.dayOffset);
+      state.todayDraws = [];
+      saveState();
+      renderAll();
+      showToast(`ข้ามไปยังวันที่ ${formatThaiDate(state.activeDateKey)} (+3 สิทธิ์สุ่ม)`, 'info');
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING
+    // =========================================================================
+    function renderAll() {
+      const completedSet = getCompletedSet();
+      const completedCount = completedSet.size;
+      const remainingCount = TOTAL_TOPICS_COUNT - completedCount;
+      const percent = Math.round((completedCount / TOTAL_TOPICS_COUNT) * 100);
+      const isCycleComplete = remainingCount === 0;
+
+      // Header Badges
+      document.getElementById('today-date-badge').textContent = `วันที่: ${formatThaiDate(state.activeDateKey)}`;
+      document.getElementById('cycle-badge').textContent = `รอบทบทวนที่ ${state.cycleNumber}`;
+
+      // Cycle Complete Banner
+      const bannerEl = document.getElementById('cycle-complete-banner');
+      if (isCycleComplete) {
+        bannerEl.classList.remove('hidden');
+      } else {
+        bannerEl.classList.add('hidden');
+      }
+
+      // Daily Quota & Draw Button
+      const drawsUsedToday = state.todayDraws.length;
+      const drawsLeftToday = Math.max(0, DAILY_DRAW_LIMIT - drawsUsedToday);
+      document.getElementById('daily-quota-pill').textContent = `สิทธิ์การสุ่มวันนี้: ${drawsLeftToday}/${DAILY_DRAW_LIMIT} ครั้ง`;
+
+      const btnDraw = document.getElementById('btn-draw-topic');
+      const btnDrawLabel = document.getElementById('btn-draw-label');
+      const lockMsg = document.getElementById('daily-lock-message');
+
+      if (isCycleComplete) {
+        btnDraw.disabled = true;
+        btnDrawLabel.textContent = 'ครบทั้ง 162 หัวข้อในรอบนี้แล้ว';
+        lockMsg.classList.add('hidden');
+      } else if (drawsLeftToday === 0) {
+        btnDraw.disabled = true;
+        btnDrawLabel.textContent = 'ใช้สิทธิ์สุ่มครบ 3 ครั้งสำหรับวันนี้แล้ว';
+        lockMsg.classList.remove('hidden');
+      } else {
+        btnDraw.disabled = false;
+        btnDrawLabel.textContent = `สุ่มหัวข้อทบทวน (เหลือ ${drawsLeftToday} ครั้งวันนี้)`;
+        lockMsg.classList.add('hidden');
+      }
+
+      // Progress Card
+      document.getElementById('progress-count').textContent = completedCount;
+      document.getElementById('progress-percent').textContent = `${percent}%`;
+      document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+      document.getElementById('remaining-count').textContent = `${remainingCount} หัวข้อ`;
+
+      let completedChapters = 0;
+      SYLLABUS_DATA.forEach(ch => {
+        const allDone = ch.topics.every((_, idx) => completedSet.has(`${ch.id}-${idx}`));
+        if (allDone) completedChapters++;
+      });
+      document.getElementById('completed-chapters-count').textContent = `${completedChapters} / 14 บท`;
+
+      // Render Today's 3 Cards
+      renderTodayCards();
+
+      // Render Study Group Tabs & Chapters
+      renderGroupTabs();
+      renderChapters(completedSet);
+    }
+
+    function renderTodayCards() {
+      const grid = document.getElementById('today-cards-grid');
+      const summaryEl = document.getElementById('today-reviewed-summary');
+
+      const reviewedTodayCount = state.todayDraws.filter(uid => state.reviewedUids.includes(uid)).length;
+      summaryEl.textContent = `ทบทวนแล้ววันนี้: ${reviewedTodayCount} / ${state.todayDraws.length}`;
+
+      let html = '';
+      for (let slot = 0; slot < DAILY_DRAW_LIMIT; slot++) {
+        const uid = state.todayDraws[slot];
+        if (uid) {
+          const item = ALL_SUBTOPICS.find(t => t.uid === uid);
+          const isReviewed = state.reviewedUids.includes(uid);
+          html += `
+            <div class="border ${isReviewed ? 'border-gray-900 bg-gray-50/70' : 'border-gray-200 bg-white'} rounded-2xl p-5 flex flex-col justify-between gap-4 transition animate-pop-in">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-200/80">
+                    บทที่ ${item.chapterId}: ${item.chapterTitle.split(' (')[0]}
+                  </span>
+                  <span class="text-xs font-medium text-gray-400">#${slot + 1}</span>
+                </div>
+                <h4 class="text-base font-bold text-gray-900 leading-snug ${isReviewed ? 'line-through text-gray-500' : ''}">
+                  ${item.topicTitle}
+                </h4>
+                <p class="text-xs text-gray-500">กลุ่มสาระ: ${item.groupName}</p>
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleReviewed('${item.uid}')"
+                class="w-full py-2.5 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition border ${
+                  isReviewed
+                    ? 'bg-gray-900 text-white border-gray-900 hover:bg-gray-800'
+                    : 'bg-white text-gray-800 border-gray-200 hover:bg-gray-50'
+                }"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                ${isReviewed ? 'ทบทวนเสร็จแล้ว' : 'ทำเครื่องหมายว่าทบทวนเสร็จแล้ว'}
+              </button>
+            </div>
+          `;
+        } else {
+          // Empty slot placeholder
+          html += `
+            <div class="border border-dashed border-gray-200 rounded-2xl p-5 bg-gray-50/30 flex flex-col items-center justify-center text-center min-h-[172px] space-y-2">
+              <div class="w-8 h-8 rounded-full border border-gray-200 bg-white flex items-center justify-center text-xs font-semibold text-gray-400">
+                ${slot + 1}
+              </div>
+              <p class="text-xs font-medium text-gray-500">ช่องสุ่มที่ ${slot + 1} ของวันนี้</p>
+              <p class="text-[11px] text-gray-400">กดปุ่ม "สุ่มหัวข้อทบทวน" ด้านบน</p>
+            </div>
+          `;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderGroupTabs() {
+      const container = document.getElementById('study-groups-tabs');
+      container.innerHTML = STUDY_GROUPS.map(group => {
+        const active = uiState.selectedGroup === group.id;
+        return `
+          <button
+            type="button"
+            onclick="selectStudyGroup('${group.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${
+              active
+                ? 'bg-gray-900 text-white border-gray-900'
+                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+            }"
+          >
+            ${group.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderChapters(completedSet) {
+      const container = document.getElementById('chapters-container');
+      const query = uiState.searchQuery.trim().toLowerCase();
+      const activeGroupObj = STUDY_GROUPS.find(g => g.id === uiState.selectedGroup) || STUDY_GROUPS[0];
+
+      const filteredChapters = SYLLABUS_DATA.filter(ch => activeGroupObj.chapters.includes(ch.id));
+
+      let html = '';
+      let visibleChaptersCount = 0;
+
+      filteredChapters.forEach(chapter => {
+        const totalInChapter = chapter.topics.length;
+        let doneInChapter = 0;
+
+        const matchingTopics = chapter.topics
+          .map((topicTitle, idx) => {
+            const uid = `${chapter.id}-${idx}`;
+            const isDone = completedSet.has(uid);
+            const isReviewed = state.reviewedUids.includes(uid);
+            if (isDone) doneInChapter++;
+            return { uid, idx, topicTitle, isDone, isReviewed };
+          })
+          .filter(t => {
+            const matchesQuery =
+              !query ||
+              chapter.title.toLowerCase().includes(query) ||
+              t.topicTitle.toLowerCase().includes(query);
+            const matchesStatus =
+              uiState.statusFilter === 'all' ||
+              (uiState.statusFilter === 'completed' && t.isDone) ||
+              (uiState.statusFilter === 'remaining' && !t.isDone);
+            return matchesQuery && matchesStatus;
+          });
+
+        if (matchingTopics.length === 0) return;
+        visibleChaptersCount++;
+
+        const isOpen = uiState.openChapters.has(chapter.id) || query.length > 0;
+        const isChapterComplete = doneInChapter === totalInChapter;
+
+        html += `
+          <div class="border border-gray-200 rounded-2xl bg-white overflow-hidden transition">
+            <!-- Chapter Header -->
+            <button
+              type="button"
+              onclick="toggleChapterAccordion(${chapter.id})"
+              class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-gray-50/70 transition"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                  isChapterComplete
+                    ? 'bg-gray-900 text-white'
+                    : 'bg-gray-100 text-gray-800 border border-gray-200'
+                }">
+                  ${chapter.id}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-bold text-gray-900 truncate">
+                    ${chapter.title}
+                  </div>
+                  <div class="text-xs text-gray-500 mt-0.5">
+                    กลุ่ม: ${chapter.groupName}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${
+                  isChapterComplete
+                    ? 'bg-gray-900 text-white border-gray-900'
+                    : 'bg-gray-50 text-gray-700 border-gray-200'
+                }">
+                  ${doneInChapter}/${totalInChapter}
+                </span>
+                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </button>
+
+            <!-- Sub-topics List -->
+            <div class="${isOpen ? 'block' : 'hidden'} border-t border-gray-100 divide-y divide-gray-100">
+              ${matchingTopics.map(t => `
+                <label class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-gray-50/70 cursor-pointer transition select-none">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <input
+                      type="checkbox"
+                      ${t.isDone ? 'checked' : ''}
+                      onchange="toggleReviewed('${t.uid}')"
+                      class="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900 accent-gray-900 cursor-pointer shrink-0"
+                    />
+                    <span class="text-sm ${t.isDone ? 'line-through text-gray-400' : 'text-gray-800'}">
+                      ${t.topicTitle}
+                    </span>
+                  </div>
+                  <div class="shrink-0 flex items-center gap-1.5">
+                    ${
+                      t.isReviewed
+                        ? '<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-gray-900 text-white">ทบทวนแล้ว</span>'
+                        : t.isDone
+                        ? '<span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 border border-gray-200">สุ่มแล้ว</span>'
+                        : '<span class="text-[11px] text-gray-400">รอสุ่ม</span>'
+                    }
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      if (visibleChaptersCount === 0) {
+        html = `
+          <div class="border border-gray-200 rounded-2xl p-8 text-center text-sm text-gray-500 bg-gray-50/40">
+            ไม่พบหัวข้อที่ตรงกับเงื่อนไขการค้นหา
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 5. INTERACTION HELPERS (Modal & Toast)
+    // =========================================================================
+    function selectStudyGroup(groupId) {
+      uiState.selectedGroup = groupId;
+      renderAll();
+    }
+
+    function toggleChapterAccordion(chapterId) {
+      if (uiState.openChapters.has(chapterId)) {
+        uiState.openChapters.delete(chapterId);
+      } else {
+        uiState.openChapters.add(chapterId);
+      }
+      renderChapters(getCompletedSet());
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('modal-cancel').onclick = cleanup;
+      document.getElementById('modal-confirm').onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border ${
+        type === 'success' ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-900'
+      } px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 animate-pop-in`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+
+      document.getElementById('btn-draw-topic').addEventListener('click', drawRandomTopic);
+
+      document.getElementById('btn-reset-cycle-banner').addEventListener('click', () => {
+        openConfirmModal(
+          'เริ่มรอบการทบทวนใหม่?',
+          'ระบบจะล้างประวัติการสุ่มและการติ๊กทบทวนทั้ง 162 หัวข้อ เพื่อเริ่มต้นรอบใหม่ทั้งหมด',
+          resetFullCycle
+        );
+      });
+
+      document.getElementById('btn-manual-reset-cycle').addEventListener('click', () => {
+        openConfirmModal(
+          'รีเซ็ตรอบการทบทวนทั้งหมด?',
+          'ความคืบหน้าในรอบปัจจุบันจะถูกล้างกลับเป็น 0/162 หัวข้อ คุณต้องการดำเนินการต่อหรือไม่?',
+          resetFullCycle
+        );
+      });
+
+      document.getElementById('btn-simulate-next-day').addEventListener('click', simulateNextDay);
+
+      document.getElementById('syllabus-search').addEventListener('input', e => {
+        uiState.searchQuery = e.target.value;
+        renderChapters(getCompletedSet());
+      });
+
+      document.getElementById('syllabus-filter').addEventListener('change', e => {
+        uiState.statusFilter = e.target.value;
+        renderChapters(getCompletedSet());
+      });
+    });
+  </script>
+</body>
+</html>
